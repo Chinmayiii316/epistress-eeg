@@ -1,0 +1,86 @@
+{
+  "project_title": "Stress and Anxiety Detection in Epilepsy Patients Using EEG-Based Emotion Analysis",
+  "description": "Production inference model artifacts and metadata for standalone prediction.",
+  "models": {
+    "stress_detection": {
+      "artifact_file": "stress_pipeline.joblib",
+      "model_architecture": "Logistic Regression with L2 Regularization & Balanced Class Weights",
+      "scaler": "StandardScaler",
+      "input_device": "Muse S (4-channel: RAW_AF7, RAW_AF8, RAW_TP9, RAW_TP10)",
+      "sampling_rate_hz": 256.0,
+      "epoch_duration_sec": 4.0,
+      "feature_count": 107,
+      "classes": {
+        "0": "Relaxation Baseline (Rest)",
+        "1": "High Cognitive Stress"
+      },
+      "training_cohort": "EPIStress (Adults with Epilepsy performing cognitive and relaxation tasks)",
+      "evaluated_loso_balanced_accuracy": "57.32% \u00b1 12.03% (Pooled: 58.25%)",
+      "use_case": "Objective discrimination of high cognitive stress states against relaxation baseline."
+    },
+    "anxiety_screening": {
+      "artifact_file": "anxiety_pipeline.joblib",
+      "model_architecture": "Random Forest Classifier (100 estimators, balanced class weights)",
+      "scaler": "StandardScaler",
+      "input_device": "Emotiv EPOC+ (14-channel)",
+      "sampling_rate_hz": 128.0,
+      "epoch_duration_sec": 4.0,
+      "feature_count": 345,
+      "classes": {
+        "0": "Control (GAD-7 <= 4, Minimal/No Anxiety)",
+        "1": "Severe Anxiety (GAD-7 >= 15)"
+      },
+      "training_cohort": "Mendeley GAD-7 (38 young adult university students, NON-EPILEPSY)",
+      "evaluated_groupkfold_balanced_accuracy": "52.52% \u00b1 8.31% (Pooled: 52.31%)",
+      "use_case": "Exploratory resting-state trait anxiety screening prototype (non-clinical)."
+    },
+    "calibrated_stress_detection": {
+      "artifact_file": "calibrated_stress_pipeline.joblib",
+      "model_architecture": "Calibrated Random Forest (100 estimators, max_depth=8, balanced class weights)",
+      "scaler": "StandardScaler",
+      "input_device": "Muse S (4-channel: RAW_AF7, RAW_AF8, RAW_TP9, RAW_TP10)",
+      "sampling_rate_hz": 256.0,
+      "epoch_duration_sec": 4.0,
+      "feature_count": 107,
+      "requires_baseline": true,
+      "calibration_formula": "Delta_Power = 10 * log10((Task + eps) / (Baseline_Median + eps))",
+      "classes": {
+        "0": "Relaxation Baseline (Rest)",
+        "1": "High Cognitive Stress"
+      },
+      "training_cohort": "EPIStress (18 adults with epilepsy, paired relaxation & stress tasks)",
+      "evaluated_loso_balanced_accuracy": "66.89% \u00b1 11.36% (Strict Split Pre-Task Baseline)",
+      "use_case": "Personalized stress detection using participant-specific resting baseline calibration."
+    },
+    "spectral_calibrated_stress_detection": {
+      "artifact_file": "spectral_calibrated_stress_pipeline.joblib",
+      "model_architecture": "Spectral-Only Calibrated Random Forest (100 estimators, max_depth=6, balanced class weights)",
+      "scaler": "StandardScaler (55 features)",
+      "input_device": "Muse S (4-channel: RAW_AF7, RAW_AF8, RAW_TP9, RAW_TP10)",
+      "sampling_rate_hz": 256.0,
+      "epoch_duration_sec": 4.0,
+      "feature_count": 55,
+      "feature_composition": {
+        "calibrated_band_powers_db": 24,
+        "calibrated_relative_powers_diff": 20,
+        "calibrated_power_ratios_db": 8,
+        "frontal_temporal_asymmetries": 3
+      },
+      "requires_baseline": true,
+      "classes": {
+        "0": "Relaxation Baseline (Rest)",
+        "1": "High Cognitive Stress"
+      },
+      "training_cohort": "EPIStress (18 adults with epilepsy, paired relaxation & stress tasks)",
+      "evaluated_loso_balanced_accuracy": "69.25% \u00b1 10.96% (Strict Split Pre-Task Baseline)",
+      "delta_vs_107_feat_benchmark": "+2.36 percentage points (paired t-test p = 0.0425)",
+      "use_case": "Candidate high-performance stress detection using pure oscillatory spectral dynamics and depth-6 tree pruning."
+    }
+  },
+  "scientific_integrity_safeguards": [
+    "Stress and anxiety pipelines are maintained strictly isolated with different hardware and sampling requirements.",
+    "Model parameters are fit on benchmark feature matrices; LOSO/GroupKFold validation metrics remain the authentic scientific benchmark.",
+    "Probabilities are clearly identified as uncalibrated model decision distances rather than clinical diagnostic probabilities.",
+    "Prominent disclaimer documented across all outputs noting anxiety model is trained on a non-epilepsy cohort."
+  ]
+}

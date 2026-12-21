@@ -1,0 +1,20 @@
+# Streamlit Hardened Local Configuration
+# IMPORTANT: Setting address = "127.0.0.1" restricts access to localhost ONLY.
+# Local HTTP is NOT equivalent to production HTTPS/TLS. For networked or clinical
+# deployment, terminate TLS (HTTPS) via a reverse proxy (e.g., nginx, Caddy, IIS)
+# or configure sslCertFile + sslKeyFile with valid CA-issued certificates.
+
+[server]
+address = "127.0.0.1"
+headless = true
+enableCORS = true
+enableXsrfProtection = true
+maxUploadSize = 50
+runOnSave = false
+
+[browser]
+gatherUsageStats = false
+
+[client]
+showErrorDetails = false
+toolbarMode = "minimal"

@@ -1,0 +1,100 @@
+﻿# ==============================================================================
+# Stress and Anxiety Detection in Epilepsy Patients Using EEG-Based Emotion Analysis
+# Master Pipeline Configuration (TOML Specification)
+# ==============================================================================
+
+[project]
+title = "Stress and Anxiety Detection in Epilepsy Patients Using EEG-Based Emotion Analysis"
+short_name = "epistress_eeg"
+version = "1.0.0"
+description = "Scientifically rigorous, participant-independent EEG stress analysis in epilepsy patients."
+
+[paths]
+raw_dir = "C:/Users/epistress-eeg/EPIStress"
+processed_dir = "data/processed"
+features_dir = "data/features"
+logs_dir = "logs"
+reports_dir = "reports"
+figures_dir = "reports/figures"
+tables_dir = "reports/tables"
+
+[reproducibility]
+random_seed = 42
+deterministic_algorithms = true
+
+[hardware]
+n_jobs = -1
+device = "cpu"
+
+[eeg_sensors]
+device_name = "Muse S"
+channels = ["AF7", "AF8", "TP9", "TP10"]
+reference = "Fpz"
+auxiliary_channels = ["Right_AUX"]
+sampling_rate_hz = 256.0
+voltage_units = "microvolts"
+frontal_channels = ["AF7", "AF8"]
+temporoparietal_channels = ["TP9", "TP10"]
+
+[preprocessing]
+bandpass_enabled = true
+bandpass_low_hz = 0.5
+bandpass_high_hz = 45.0
+filter_order = 4
+filter_type = "butterworth_sos"  # Second-Order Sections (SOS) for numerical stability
+notch_enabled = true
+notch_frequencies_hz = [50.0, 60.0]  # Standard European (50Hz) and US (60Hz) power lines
+notch_q = 30.0
+artifact_amplitude_min_uv = -150.0
+artifact_amplitude_max_uv = 150.0
+flatline_min_std_uv = 0.2
+
+[segmentation]
+window_duration_sec = 4.0
+step_duration_sec = 2.0  # 50% overlap (2.0s hop size)
+drop_incomplete_epochs = true
+preserve_participant_boundaries = true  # CRITICAL: No window can span across two subjects
+
+[features]
+time_domain = ["mean", "std", "var", "skewness", "kurtosis", "rms", "peak_to_peak"]
+hjorth_parameters = ["activity", "mobility", "complexity"]
+compute_relative_power = true
+power_ratios = ["beta_over_alpha_plus_theta", "theta_over_beta"]
+compute_asymmetry = true
+asymmetry_pairs = [
+    ["AF8", "AF7", "FAA"],
+    ["TP10", "TP9", "TAA"]
+]
+nonlinear = ["spectral_entropy", "petrosian_fractal_dimension"]
+
+[features.frequency_bands]
+delta = [0.5, 4.0]
+theta = [4.0, 8.0]
+alpha = [8.0, 13.0]
+beta = [13.0, 30.0]
+gamma = [30.0, 45.0]
+
+[validation]
+strategy = "LOSO"  # Leave-One-Subject-Out Cross-Validation
+fallback_strategy = "GroupKFold"
+group_column = "participant_id"
+n_splits_group_kfold = 5
+run_label_shuffling_baseline = true
+permutation_iterations = 100
+
+[models]
+baselines = [
+    "dummy_stratified",
+    "dummy_most_frequent",
+    "logistic_regression",
+    "linear_svm",
+    "rbf_svm",
+    "random_forest"
+]
+
+[scientific_boundaries]
+dataset_name = "EPIStress"
+num_participants = 20
+target_construct = "cognitive_stress_workload"
+has_verified_anxiety_ground_truth = false
+anxiety_clinical_statement = "EPIStress contains cognitive stress elicitation (Stroop, N-Back, Sudoku, Arithmetic) and NASA-TLX/Likert ratings. It DOES NOT provide verified clinical anxiety labels (such as STAI or GAD-7). We evaluate cognitive stress objectively and explicitly avoid fabricating unsupported anxiety diagnoses."

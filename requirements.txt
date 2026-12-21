@@ -1,0 +1,20 @@
+﻿# Core Scientific Computing & Data Structures
+numpy>=2.0.0
+scipy>=1.15.0
+pandas>=2.2.0
+
+# Machine Learning & Baselines
+scikit-learn>=1.6.0
+
+# Deep Learning (Phase 5 evaluation)
+tensorflow>=2.18.0
+
+# Visualization & Interactive Dashboard
+matplotlib>=3.9.0
+streamlit>=1.40.0
+
+# Unit & Integration Testing
+pytest>=8.0.0
+
+# Specialized EEG & Advanced Explainability (Recommended)
+# Install via: pip install mne pywavelets shap seaborn

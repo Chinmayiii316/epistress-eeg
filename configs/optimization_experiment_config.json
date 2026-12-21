@@ -1,0 +1,37 @@
+{
+  "project_title": "Stress and Anxiety Detection in Epilepsy Patients Using EEG-Based Emotion Analysis",
+  "experiment_name": "ANTIGRAVITY_EEG_MODEL_OPTIMIZATION_V1",
+  "random_seed": 42,
+  "stress_protocol": {
+    "dataset_path": "data/features/epistress_features.parquet",
+    "cv_strategy": "LeaveOneGroupOut (18-fold LOSO, participant-independent)",
+    "strict_temporal_split": true,
+    "calibration_ref_rule": "task_name == 'relaxation_video' and epoch_id < 75",
+    "eval_epochs": 9804,
+    "calib_ref_epochs": 1350,
+    "baseline_benchmark_name": "Baseline: Spec-55 Std Calib | RF (d=6, balanced)",
+    "baseline_balanced_acc_pct": 69.25,
+    "baseline_std_pct": 10.96,
+    "epsilon": 1e-6,
+    "candidate_output_path": "models/candidates/stress_best_candidate.joblib"
+  },
+  "anxiety_protocol": {
+    "dataset_path": "data/features/anxiety_gad7_features.parquet",
+    "primary_cv_strategy": "GroupKFold (5 folds, matching train_anxiety_models.py)",
+    "stability_check_cv_strategy": "LeaveOneGroupOut (38-fold LOSO)",
+    "eval_epochs": 2850,
+    "n_participants": 38,
+    "baseline_benchmark_name": "Baseline: Full-345 | RF (default, balanced)",
+    "baseline_balanced_acc_pct": 52.52,
+    "baseline_std_pct": 8.31,
+    "candidate_output_path": "models/candidates/anxiety_best_candidate.joblib",
+    "clinical_warning": "Non-epilepsy young adult cohort (N=38). Exploratory only; NOT for clinical deployment."
+  },
+  "leakage_safeguards": [
+    "All scalers, feature selectors, PCA transforms, and inner hyperparameter searches are fitted strictly inside training participant folds.",
+    "assert_no_participant_leakage() is invoked on every single outer fold.",
+    "Existing production model artifacts under models/*.joblib are NEVER overwritten.",
+    "No participants or difficult recordings are dropped to inflate accuracy.",
+    "Benjamini-Hochberg FDR (q < 0.05) corrects for multiple comparisons vs. baseline."
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "generated_at_utc": "2026-12-20T20:43:03.286168+00:00",
+  "security_note": "SHA-256 hashes verify artifact integrity against unauthorized modification or corruption. Integrity verification is NOT encryption and relies on protecting this manifest file.",
+  "artifacts": {
+    "stress_pipeline.joblib": {
+      "sha256": "40020532601bb3b3b4555a2bffb6db2a2f56afbf50c1b063b313b21a425b1c6f",
+      "size_bytes": 5483,
+      "algorithm": "SHA-256"
+    },
+    "calibrated_stress_pipeline.joblib": {
+      "sha256": "5a83bd1c8bacdc12394a8f6c284fa6f3d7e5decde9839463b8add7a03363a6d0",
+      "size_bytes": 889419,
+      "algorithm": "SHA-256"
+    },
+    "spectral_calibrated_stress_pipeline.joblib": {
+      "sha256": "5c921100955e49fce4dbae0da4507ededc6ad4c716212c2349c67b7bc46207e8",
+      "size_bytes": 383185,
+      "algorithm": "SHA-256"
+    },
+    "anxiety_pipeline.joblib": {
+      "sha256": "24f32cbcad346ef1507f28cadfc9c5c6130d97ba849300bea1c9530c42ae0026",
+      "size_bytes": 861807,
+      "algorithm": "SHA-256"
+    }
+  }
+}
